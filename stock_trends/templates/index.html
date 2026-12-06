@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stock Trends &amp; Sell Alerts</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='chart.umd.min.js') }}"></script>
+</head>
+<body>
+<header>
+  <h1>Stock Trends &amp; Sell Alerts</h1>
+  <div class="meta">Data: {{ provider }} · Email alerts: {{ "on" if email else "off" }}</div>
+  <button id="checkBtn" title="Re-check all holdings now">Check now</button>
+</header>
+
+<main>
+  <section class="card">
+    <h2>My stocks</h2>
+    <form id="addForm">
+      <input id="tickerIn" placeholder="Ticker(s), e.g. AAPL, MSFT" required>
+      <input id="sharesIn" type="number" step="any" placeholder="Shares (optional)">
+      <input id="priceIn" type="number" step="any" placeholder="Buy price (optional)">
+      <button type="submit">Add</button>
+    </form>
+    <div id="formErr" class="err"></div>
+    <table id="holdings">
+      <thead><tr>
+        <th>Ticker</th><th>Price</th><th>20-day</th><th>Trend</th><th>Analysts</th><th>Status</th><th>P/L</th><th></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <p id="emptyMsg" class="muted">Add a ticker above to start tracking it.</p>
+  </section>
+
+  <section class="card" id="detail" hidden>
+    <h2 id="detailTitle"></h2>
+    <canvas id="chart" height="110"></canvas>
+    <div id="detailInfo"></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Alerts <span id="unread" class="pill" hidden></span></h2>
+      <button id="notifBtn" class="small">Enable browser notifications</button>
+      <ul id="alerts"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Alert rules</h2>
+      <form id="settingsForm" class="settings">
+        <label>Short moving average (days) <input name="short_window" type="number" min="2"></label>
+        <label>Long moving average (days) <input name="long_window" type="number" min="5"></label>
+        <label>Crossover counts as "new" for (trading days) <input name="crossover_lookback_days" type="number" min="1"></label>
+        <label>Sell if consensus rating ≥ (1 strong buy … 5 strong sell) <input name="sell_rating_threshold" type="number" step="0.1" min="1" max="5"></label>
+        <label>Sell if share of sell ratings ≥ <input name="sell_share_threshold" type="number" step="0.05" min="0" max="1"></label>
+        <label>Count sell downgrades from last (days) <input name="downgrade_lookback_days" type="number" min="1"></label>
+        <label>Check every (minutes) <input name="check_interval_minutes" type="number" min="5"></label>
+        <button type="submit">Save rules</button> <span id="settingsMsg" class="muted"></span>
+      </form>
+      <p class="muted">An alert fires when the short average crosses below the long average (downtrend starts)
+        <b>and</b> analysts lean to sell. "Watch" means the stock is trending down but only one of the two signals is showing.</p>
+    </section>
+  </div>
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
